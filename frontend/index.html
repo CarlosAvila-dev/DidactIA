@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DidactIA · Chat con Profe Vero</title>
+  <link rel="icon" type="image/png" href="assets/img/isotipo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body data-page="app">
+  <div class="app-shell">
+    <div class="row g-0">
+
+      <!-- ===================== BARRA LATERAL / OFFCANVAS ===================== -->
+      <aside class="offcanvas-lg offcanvas-start col-lg-3 sidebar" tabindex="-1" id="sidebar" aria-label="Menú de DidactIA">
+        <div class="offcanvas-header d-lg-none py-2 justify-content-end">
+          <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Cerrar"></button>
+        </div>
+        <div class="offcanvas-body">
+          <div class="sb-top">
+            <img class="sb-logo" src="assets/img/logo-didactia.png" alt="DidactIA">
+            <input type="file" id="inputPlantillaFile" accept=".docx,.xlsx,.pdf" hidden>
+            <button class="btn-pill btn-terracota btn-subir" id="btnSubirFormato" type="button">
+              <span class="rot">+</span><span class="txt">Subir Formato</span>
+            </button>
+          </div>
+
+          <div class="sb-scroll">
+            <section class="sb-seccion">
+              <h2 class="sb-titulo"><span>Mis Plantillas</span></h2>
+              <div class="lista" id="listaPlantillas"></div>
+            </section>
+
+            <section class="sb-seccion" id="seccionAcervoSidebar">
+              <h2 class="sb-titulo">
+                <span>Mi Acervo SEP</span>
+                <span class="acervo-counter-pill" id="acervoContadorBadge" title="Máximo 3 PDFs activos simultáneamente">0/3</span>
+                <input type="file" id="inputGuiaFile" accept=".pdf,application/pdf" hidden>
+                <button class="mini-btn" id="btnSubirGuia" type="button">+ PDF</button>
+              </h2>
+              <div id="acervoControlesSlot"></div>
+              <div class="lista" id="listaGuias"></div>
+            </section>
+
+            <section class="sb-seccion">
+              <h2 class="sb-titulo">
+                <span>Historial</span>
+                <button class="mini-btn" id="btnNuevaSesion" type="button" title="Empezar una planeación nueva">
+                  <i class="bi bi-plus-lg"></i> Nuevo
+                </button>
+              </h2>
+              <div class="d-flex gap-2 mb-2 px-1" role="tablist">
+                <button class="btn btn-dark py-0 px-2" id="tabHistChats" type="button">Chats</button>
+                <button class="btn btn-outline-dark py-0 px-2" id="tabHistPlanes" type="button">Planeaciones</button>
+              </div>
+              <div class="lista" id="listaHistorialChats"></div>
+              <div class="lista d-none" id="listaHistorialPlaneaciones"></div>
+            </section>
+          </div>
+
+          <div class="sb-pie dropup">
+            <button class="perfil-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <img src="assets/img/avatar-vero.png" alt="">
+              <span class="quien">
+                <b id="sidebarUserName">…</b>
+                <small id="sidebarUserGrade"></small>
+              </span>
+              <i class="bi bi-chevron-expand"></i>
+            </button>
+            <ul class="dropdown-menu w-100">
+              <li><span class="dropdown-item-text small text-muted" id="dropdownPlanInfo">Cargando plan...</span></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><button class="dropdown-item" id="btnLogout" type="button"><i class="bi bi-box-arrow-left me-2"></i>Cerrar sesión</button></li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ============================ CHAT ============================ -->
+      <main class="col-lg-9 chat-col">
+        <div class="cabecera-movil d-lg-none">
+          <div class="topbar-movil d-flex align-items-center justify-content-between">
+            <img class="logo" src="assets/img/logo-didactia-claro.png" alt="DidactIA">
+            <div class="d-flex align-items-center gap-2">
+              <button class="btn-ayuda-tour" id="btnAbrirTourMovil" type="button" title="Abrir tour guiado" aria-label="Abrir tour de ayuda">?</button>
+              <button class="av-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Abrir menú">
+                <img src="assets/img/avatar-vero.png" alt="">
+              </button>
+            </div>
+          </div>
+          <div class="subbarra-movil subbarra-movil-v2">
+            <div id="grupoTopBarMovilSlot" class="flex-grow-1">Profe Vero - Tu Asistente</div>
+            <button class="badge-uso-top py-1 px-2" id="btnPlanesMovilTop" type="button" title="Ver planes y membresía">
+              <i class="bi bi-lightning-charge-fill text-warning"></i><span>Plan</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-top d-none d-lg-flex">
+          <h1>
+            Chat con Profe Vero
+            <span class="formato-activo">Plantilla activa: <b id="nombrePlantillaActiva">Ninguna seleccionada</b></span>
+          </h1>
+          <div class="topbar-controles">
+            <div id="grupoTopBarDesktopSlot"></div>
+            <button class="badge-uso-top" id="btnUsoPlanesTop" type="button" title="Ver planes y estado de membresía">
+              <i class="bi bi-stars" style="color: var(--terracota);"></i>
+              <span id="badgeUsoTopTexto">Planes</span>
+            </button>
+            <button class="btn-ayuda-tour" id="btnAbrirTourAyuda" type="button" title="Tour visual de ayuda (?)" aria-label="Abrir tour visual de ayuda">?</button>
+            <button class="btn-pill btn-verde btn-generar" id="btnAbrirVistaPrevia" type="button">
+              <i class="bi bi-file-earmark-word"></i>
+              <span id="textoBtnGenerar">Vista Previa y Generar Word (.docx)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="split-workspace" id="splitWorkspace">
+        <section class="chat-card" aria-label="Conversación">
+          <header class="chat-head">
+            <img class="av" src="assets/img/avatar-vero.png" alt="">
+            <span class="nm">Profe Vero</span>
+            <span class="badge-estado" id="badgeEstadoMembresia">Conectando…</span>
+          </header>
+
+          <div class="mensajes" id="chatMessagesContainer" aria-live="polite">
+            <div class="msg-row">
+              <img src="assets/img/avatar-vero.png" alt="Profe Vero" class="avatar-chat">
+              <div class="bubble-model">
+                ¡Hola! Soy <strong>Profe Vero</strong>. Cuéntame qué tema, campo formativo o planeación quieres armar hoy.
+              </div>
+            </div>
+          </div>
+
+          <div class="compositor">
+            <div class="chips" id="chips">
+              <button class="chip chip-btn" type="button" data-prompt="Hazla más lúdica: súmale juegos, movimiento y canciones.">Más lúdico</button>
+              <button class="chip chip-btn" type="button" data-prompt="Agrega material concreto y de bajo costo que pueda conseguir fácil.">Agregar material</button>
+              <button class="chip chip-btn" type="button" data-prompt="Hazlo más sencillo, con pasos cortos y claros.">Hacer más sencillo</button>
+              <button class="chip chip-btn" type="button" data-prompt="Crea una lista de cotejo para evaluar esta actividad.">Crear lista de cotejo</button>
+            </div>
+            <form class="entrada" id="chatForm">
+              <textarea id="chatInput" rows="1" placeholder="Escribe tus directrices aquí..." aria-label="Mensaje para Profe Vero" maxlength="4000"></textarea>
+              <button class="btn-enviar" type="submit" aria-label="Enviar"><i class="bi bi-send-fill"></i></button>
+            </form>
+          </div>
+        </section>
+        <aside class="hoja-guiada-panel d-desktop-panel" id="hojaGuiadaPanel" aria-label="Hoja Guiada en vivo"></aside>
+        </div>
+        <div id="hojaGuiadaMovilFloatingSlot"></div>
+
+        <div class="acciones-movil d-lg-none">
+          <button class="btn-pill btn-verde" id="btnAbrirVistaPreviaMobile" type="button">
+            <i class="bi bi-file-earmark-word"></i>
+            <span>Vista Previa y Generar</span>
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: VISTA PREVIA ===================== -->
+  <div class="modal fade modal-vp" id="modalVistaPrevia" tabindex="-1" aria-labelledby="previewPlantillaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <span class="badge bg-secondary-subtle text-dark mb-1" id="previewFormatoBadge">FORMATO .DOCX</span>
+            <h2 class="modal-title" id="previewPlantillaTitulo">Revisa tu planeación</h2>
+            <p class="sub">Edita lo que quieras. Nada se descarga hasta que confirmes.</p>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div id="previewEntregablesSlot"></div>
+          <div class="text-center py-4" id="previewLoader">
+            <div class="spinner-border text-secondary mb-2" role="status"></div>
+            <p class="text-muted small mb-0">Preparando vista previa de tu planeación...</p>
+          </div>
+          <div class="d-none" id="previewSheetContainer">
+            <form id="formCamposPreview"></form>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-pill btn-contorno" data-bs-dismiss="modal">Seguir editando en chat</button>
+          <button type="button" class="btn-pill btn-verde btn-confirmar" id="btnConfirmarDescargar">
+            <span id="textoBtnConfirmarDescarga">Confirmar y Descargar (.docx)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST DE AVISOS ===================== -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 2050;">
+    <div id="appToast" class="toast align-items-center text-bg-dark border-0 rounded-4" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body" id="appToastBody"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="didactiaModalsRoot"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="modules/onboarding-tour.js"></script>
+  <script src="modules/grupos-alumnos.js"></script>
+  <script src="modules/hoja-guiada-sse.js"></script>
+  <script src="modules/checkout-codi.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

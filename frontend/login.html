@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DidactIA · Inicia sesión</title>
+  <link rel="icon" type="image/png" href="assets/img/isotipo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="styles.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.7/dist/purify.min.js"></script>
+</head>
+<body data-page="login">
+  <div class="fondo-vivo" id="fondoVivo" aria-hidden="true"></div>
+
+  <main class="login-page">
+    <div class="login-wrap" id="loginWrap">
+      <img class="vero-peek d-none d-md-block" src="assets/img/profe-vero-login.png" alt="Profe Vero se asoma para saludarte">
+
+      <form class="login-card" id="authForm" novalidate>
+        <img class="login-logo" src="assets/img/logo-didactia.png" alt="DidactIA">
+        <h1 class="login-titulo" id="authHeading" aria-live="polite">¡Hola, Maestra!<br>Inicia sesión para planear</h1>
+
+        <div class="alert alert-danger py-2 px-3 rounded-4 small d-none" id="authAlert" role="alert"></div>
+
+        <div class="d-none" id="registerFields">
+          <div class="campo-wrap">
+            <input class="campo-pill" id="regNombre" name="nombre" type="text" placeholder="Tu nombre" autocomplete="name">
+          </div>
+          <div class="campo-wrap">
+            <select class="campo-pill" id="regGrado" name="grado_escolar" aria-label="Grado escolar">
+              <option value="">¿Qué grado das?</option>
+              <optgroup label="Preescolar">
+                <option>Preescolar 1°</option>
+                <option>Preescolar 2°</option>
+                <option>Preescolar 3°</option>
+              </optgroup>
+              <optgroup label="Primaria">
+                <option>Primaria 1°</option>
+                <option>Primaria 2°</option>
+                <option>Primaria 3°</option>
+                <option>Primaria 4°</option>
+                <option>Primaria 5°</option>
+                <option>Primaria 6°</option>
+              </optgroup>
+              <optgroup label="Secundaria">
+                <option>Secundaria 1°</option>
+                <option>Secundaria 2°</option>
+                <option>Secundaria 3°</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo-wrap">
+          <input class="campo-pill" id="authEmail" name="email" type="email" placeholder="Correo electrónico" autocomplete="email" required>
+        </div>
+        <div class="campo-wrap">
+          <input class="campo-pill" id="authPassword" name="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+          <button class="ojo" type="button" id="verPass" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+        </div>
+
+        <button class="btn-pill btn-terracota login-btn" id="authSubmitBtn" type="submit">Ingresar</button>
+        <button class="link-suave" id="forgotPassLink" type="button">Olvidé mi contraseña</button>
+        <button class="link-suave" id="toggleAuthMode" type="button">Crear una cuenta</button>
+      </form>
+
+      <!-- Vista: Solicitar recuperación de contraseña (POST /api/auth/forgot-password) -->
+      <form class="login-card d-none" id="forgotPasswordForm" novalidate>
+        <img class="login-logo" src="assets/img/logo-didactia.png" alt="DidactIA">
+        <h2 class="login-titulo" style="min-height:auto;margin-bottom:10px;">Recupera tu contraseña</h2>
+        <p class="text-center text-muted small mb-3">
+          Escribe tu correo registrado y te enviaremos un enlace seguro (vigente por 30 minutos).
+        </p>
+        <div class="alert py-2 px-3 rounded-4 small d-none" id="forgotPassAlert" role="alert"></div>
+        <div class="campo-wrap">
+          <input class="campo-pill" id="forgotPassEmail" name="email" type="email" placeholder="Tu correo electrónico" autocomplete="email" required>
+        </div>
+        <button class="btn-pill btn-terracota login-btn" id="forgotPassSubmitBtn" type="submit">
+          Enviar enlace de recuperación
+        </button>
+        <button class="link-suave w-100" id="btnVolverLoginForgot" type="button">Volver a iniciar sesión</button>
+      </form>
+
+      <!-- Vista: Nueva contraseña con ?reset_token= (POST /api/auth/reset-password) -->
+      <form class="login-card d-none" id="resetPasswordForm" novalidate>
+        <img class="login-logo" src="assets/img/logo-didactia.png" alt="DidactIA">
+        <h2 class="login-titulo" style="min-height:auto;margin-bottom:10px;">Crea tu nueva contraseña</h2>
+        <p class="text-center text-muted small mb-3">
+          Ingresa una contraseña nueva de al menos 8 caracteres para proteger tu cuenta.
+        </p>
+        <div class="alert py-2 px-3 rounded-4 small d-none" id="resetPassAlert" role="alert"></div>
+        <div class="campo-wrap">
+          <input class="campo-pill" id="resetNewPassword" name="nueva_password" type="password" placeholder="Nueva contraseña (mín. 8 caracteres)" autocomplete="new-password" minlength="8" required>
+          <button class="ojo" type="button" id="verResetPass" aria-label="Mostrar nueva contraseña"><i class="bi bi-eye"></i></button>
+        </div>
+        <div class="campo-wrap">
+          <input class="campo-pill" id="resetConfirmPassword" name="confirmar_password" type="password" placeholder="Confirma tu nueva contraseña" autocomplete="new-password" minlength="8" required>
+        </div>
+        <button class="btn-pill btn-verde login-btn" id="resetPassSubmitBtn" type="submit">
+          Guardar nueva contraseña
+        </button>
+        <button class="link-suave w-100" id="btnVolverLoginReset" type="button">Ir a iniciar sesión</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    const btnVerPass = document.getElementById('verPass');
+    const inputPass = document.getElementById('authPassword');
+    if (btnVerPass && inputPass) {
+      btnVerPass.addEventListener('click', () => {
+        const esPassword = inputPass.type === 'password';
+        inputPass.type = esPassword ? 'text' : 'password';
+        btnVerPass.innerHTML = esPassword ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+      });
+    }
+  </script>
+</body>
+</html>

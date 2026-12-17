@@ -1,0 +1,33 @@
+{
+  "name": "didactia",
+  "version": "1.0.0",
+  "description": "DidactIA: asistente de planeación escolar con Profe Vero",
+  "main": "server.js",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@supabase/server": "^1.9.2",
+    "@supabase/supabase-js": "^2.45.0",
+    "@xmldom/xmldom": "^0.8.10",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "docx": "^8.5.0",
+    "docxtemplater": "^3.50.0",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1",
+    "pizzip": "^3.1.7",
+    "resend": "^6.48.0"
+  }
+}
