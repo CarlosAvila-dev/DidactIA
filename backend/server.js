@@ -1,13 +1,14 @@
 require('dotenv').config();
 const crypto = require('crypto');
+const path = require('path');
 const express = require('express');
-const cors = require('cors');
 const multer = require('multer');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { v4: uuidv4 } = require('uuid');
 
+const { configurarSeguridadHttp } = require('./security');
 const {
   supabase,
   JWT_SECRET,
@@ -30,50 +31,9 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ============================================================================
-// CABECERAS DE SEGURIDAD HTTP Y CORS RESTRINGIDO (Candados 2 y 7 SPEC)
+// CABECERAS DE SEGURIDAD HTTP (HELMET + CSP) Y CORS RESTRINGIDO
 // ============================================================================
-app.disable('x-powered-by');
-app.use((req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader(
-    'Content-Security-Policy',
-    "default-src 'self'; frame-ancestors 'none'; base-uri 'self'"
-  );
-  next();
-});
-
-const allowedOrigins = (process.env.FRONTEND_URL || '')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
-
-app.use(
-  cors({
-    origin: (origin, callback) => {
-      if (!origin || allowedOrigins.length === 0) return callback(null, true);
-      if (
-        allowedOrigins.includes(origin) ||
-        /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
-      ) {
-        return callback(null, true);
-      }
-      return callback(new Error('Origen no autorizado por política CORS.'));
-    },
-    exposedHeaders: [
-      'X-Uso-Planeaciones',
-      'X-Planeacion-Id',
-      'X-Planeacion-Padre-Id',
-      'X-Tipo-Entregable',
-      'X-Hash-Contenido',
-      'X-Duplicado-Sin-Cargo',
-      'X-Acervo-Activos'
-    ]
-  })
-);
-
-app.use(express.json({ limit: '15mb' }));
+configurarSeguridadHttp(app, express);
 
 // Almacenamiento 100% en memoria (Buffer en RAM, cero archivos temporales en disco)
 const upload = multer({
@@ -417,7 +377,7 @@ app.use((err, req, res, next) => {
     });
   }
 
-  if (err?.message?.includes('CORS')) {
+  if (err?.message?.includes('CORS') || err?.code === 'CORS_ORIGIN_FORBIDDEN') {
     return res.status(403).json({ error: 'CORS_BLOCKED', message: err.message });
   }
 
@@ -430,8 +390,9 @@ app.use((err, req, res, next) => {
   }
   next();
 });
-const path = require('path');
+
 app.use(express.static(path.join(__dirname, '../frontend')));
+
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(

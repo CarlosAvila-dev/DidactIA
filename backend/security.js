@@ -47,8 +47,15 @@ function configurarSeguridadHttp(app, express) {
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'","'unsafe-inline'",'https://cdn.jsdelivr.net'],
+          scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
+          scriptSrcElem: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
           styleSrc: [
+            "'self'",
+            "'unsafe-inline'",
+            'https://cdn.jsdelivr.net',
+            'https://fonts.googleapis.com'
+          ],
+          styleSrcElem: [
             "'self'",
             "'unsafe-inline'",
             'https://cdn.jsdelivr.net',
@@ -82,7 +89,10 @@ function configurarSeguridadHttp(app, express) {
           return callback(null, false);
         }
         const normOrigin = origin.trim().replace(/\/+$/, '');
-        if (allowedOrigins.includes(normOrigin)) {
+        if (
+          allowedOrigins.includes(normOrigin) ||
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normOrigin)
+        ) {
           return callback(null, origin);
         }
         return callback(
@@ -101,7 +111,15 @@ function configurarSeguridadHttp(app, express) {
         'X-Cron-Secret',
         'X-Codi-Signature'
       ],
-      exposedHeaders: ['X-Uso-Planeaciones', 'X-Planeacion-Id'],
+      exposedHeaders: [
+        'X-Uso-Planeaciones',
+        'X-Planeacion-Id',
+        'X-Planeacion-Padre-Id',
+        'X-Tipo-Entregable',
+        'X-Hash-Contenido',
+        'X-Duplicado-Sin-Cargo',
+        'X-Acervo-Activos'
+      ],
       credentials: true
     })
   );
@@ -365,7 +383,6 @@ function compararSecretosTiempoConstante(recibido, esperado) {
   }
   const hashRecibido = crypto.createHash('sha256').update(recibido, 'utf8').digest();
   const hashEsperado = crypto.createHash('sha256').update(esperado, 'utf8').digest();
-  // Además de comparar hashes de 32 bytes fijos en tiempo constante, validar longitud exacta sin cortocircuito temprano
   const hashesIguales = crypto.timingSafeEqual(hashRecibido, hashEsperado);
   const mismaLongitud = recibido.length === esperado.length;
   return hashesIguales && mismaLongitud;
@@ -384,9 +401,9 @@ function verificarFirmaHmacWebhook(rawBodyBuffer, signatureHeader, webhookSecret
   const digestEsperado = crypto
     .createHmac('sha256', webhookSecret)
     .update(rawBodyBuffer)
-    .digest(); // 32 bytes
+    .digest();
 
-  const digestRecibido = Buffer.from(firmaLimpia, 'hex'); // 32 bytes
+  const digestRecibido = Buffer.from(firmaLimpia, 'hex');
   if (digestRecibido.length !== digestEsperado.length) {
     return false;
   }
